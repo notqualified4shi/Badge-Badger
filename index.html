@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="src/main.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <sp-action-button quiet size="s" class="icon-button" id="btnSettings" aria-label="Settings">
+        <img slot="icon" src="icons/settings.svg" width="18" height="18" alt="" />
+      </sp-action-button>
+      <sp-button size="s" variant="secondary" class="panel-button hidden" id="btnSettingsBack">Back</sp-button>
+    </div>
+
+    <div class="page" data-page="files">
+      <div class="page-title">File Picker</div>
+
+      <div class="page-body">
+      <div class="file-card">
+        <div class="file-info"><div class="item-title">PSD template</div><div class="file-path empty" id="pathTemplate">Not chosen</div></div>
+        <sp-button size="s" variant="secondary" class="panel-button" id="btnPickTemplate" aria-label="Choose badge template">Choose</sp-button>
+      </div>
+      <div class="file-card">
+        <div class="file-info"><div class="item-title">CSV File</div><div class="file-path empty" id="pathCsv">Not chosen</div></div>
+        <sp-button size="s" variant="secondary" class="panel-button" id="btnPickCsv" aria-label="Choose employee CSV">Choose</sp-button>
+      </div>
+      <div class="file-card">
+        <div class="file-info"><div class="item-title">Photos Folder</div><div class="file-path empty" id="pathPhotos">Not chosen</div></div>
+        <sp-button size="s" variant="secondary" class="panel-button" id="btnPickPhotos" aria-label="Choose photos folder">Choose</sp-button>
+      </div>
+      <div class="file-card">
+        <div class="file-info"><div class="item-title">Output folder</div><div class="file-path empty" id="pathOutput">Not chosen</div></div>
+        <sp-button size="s" variant="secondary" class="panel-button" id="btnPickOutput" aria-label="Choose output folder">Choose</sp-button>
+      </div>
+      <div id="filesError" class="inline-error hidden"></div>
+      </div>
+      <div class="page-actions">
+        <sp-button size="s" variant="cta" class="panel-button" data-page-target="mapping">Next</sp-button>
+      </div>
+    </div>
+
+    <div class="page hidden" data-page="mapping">
+      <div class="page-title">Map fields</div>
+
+      <div class="page-body">
+      <div class="card">
+        <div class="card-title">Text fields</div>
+        <div id="mappingTable" class="mapping-table"><div class="hint">Choose a template and a CSV to map fields.</div></div>
+        <div id="mappingWarning" class="hint"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Photo</div>
+        <div class="field-grid">
+          <div id="photoLayerPickerWrap" class="field-cell hidden">
+            <sp-label>Photo smart object in template</sp-label>
+            <sp-picker id="cfgPhotoLayerPicker" size="s" class="full">
+              <sp-menu slot="options"></sp-menu>
+            </sp-picker>
+          </div>
+          <div class="field-cell">
+            <sp-label>Photo search column</sp-label>
+            <sp-picker id="cfgPhotoMatchColumnPicker" size="s" class="full" disabled>
+              <sp-menu slot="options"></sp-menu>
+            </sp-picker>
+          </div>
+        </div>
+      </div>
+      </div>
+      <div class="page-actions">
+        <sp-button size="s" variant="secondary" class="panel-button" data-page-target="files">Back</sp-button>
+        <sp-button size="s" variant="cta" class="panel-button" data-page-target="run">Next</sp-button>
+      </div>
+    </div>
+
+    <div class="page hidden" data-page="run">
+      <div class="page-title">Export</div>
+      <div class="page-body">
+      <div class="card">
+        <div class="card-title">Export settings</div>
+        <div class="field-grid">
+          <div class="field-cell">
+            <sp-label>Workflow mode</sp-label>
+            <sp-picker id="cfgMode" size="s" class="full">
+              <sp-menu slot="options">
+                <sp-menu-item value="twopass">Two-pass (build PSDs, export later)</sp-menu-item>
+                <sp-menu-item value="oneshot">One-shot (build + export)</sp-menu-item>
+                <sp-menu-item value="pause">Pause per badge</sp-menu-item>
+              </sp-menu>
+            </sp-picker>
+          </div>
+          <div class="field-cell">
+            <sp-label>Format</sp-label>
+            <sp-picker id="cfgFormat" size="s" class="full">
+              <sp-menu slot="options">
+                <sp-menu-item value="png">PNG</sp-menu-item>
+                <sp-menu-item value="jpg">JPG</sp-menu-item>
+                <sp-menu-item value="pdf">PDF</sp-menu-item>
+              </sp-menu>
+            </sp-picker>
+          </div>
+          <div class="field-cell">
+            <sp-textfield id="cfgQuality" class="full"><sp-label slot="label">JPG quality (1–100)</sp-label></sp-textfield>
+          </div>
+          <div class="field-cell">
+            <sp-textfield id="cfgResolution" class="full"><sp-label slot="label">Resolution PPI (0 = keep template's)</sp-label></sp-textfield>
+          </div>
+          <div class="field-cell">
+            <sp-label>Output filename</sp-label>
+            <sp-picker id="cfgFilenameMode" size="s" class="full">
+              <sp-menu slot="options">
+                <sp-menu-item value="column">CSV column + row number</sp-menu-item>
+                <sp-menu-item value="pattern">Custom pattern</sp-menu-item>
+              </sp-menu>
+            </sp-picker>
+          </div>
+          <div class="field-cell" id="filenameColumnWrap">
+            <sp-label>Filename column</sp-label>
+            <sp-picker id="cfgFilenameColumnPicker" size="s" class="full" disabled>
+              <sp-menu slot="options"></sp-menu>
+            </sp-picker>
+            <div class="hint">A row number prevents duplicates.</div>
+          </div>
+          <div class="field-cell hidden" id="filenamePatternWrap">
+            <sp-textfield id="cfgPattern" class="full"><sp-label slot="label">Custom pattern (tokens: {column})</sp-label></sp-textfield>
+          </div>
+        </div>
+      </div>
+      <div class="card run-controls">
+        <div class="button-row">
+          <sp-button size="s" variant="secondary" class="panel-button" id="btnPreview">Test first row</sp-button>
+          <sp-button size="s" variant="cta" class="panel-button" id="btnRun">Run batch</sp-button>
+          <sp-button size="s" variant="secondary" class="panel-button" id="btnExportBuilt">Export built badges</sp-button>
+          <sp-button size="s" variant="secondary" class="panel-button" id="btnContinue" disabled>Continue</sp-button>
+          <sp-button size="s" variant="secondary" class="panel-button" id="btnCancel" disabled>Cancel</sp-button>
+        </div>
+        <div class="progress-row hidden" id="progressRow">
+          <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+          <div id="progressText" class="progress-text"></div>
+        </div>
+      </div>
+      <div id="runError" class="inline-error hidden"></div>
+      </div>
+      <div class="page-actions">
+        <sp-button size="s" variant="secondary" class="panel-button" data-page-target="mapping">Back</sp-button>
+      </div>
+    </div>
+
+    <div class="page hidden" data-page="settings">
+      <div class="page-title">Settings</div>
+      <div class="page-body">
+      <div class="page-description">The defaults are a good place to start. Come back here when you need more control.</div>
+      <sp-checkbox id="cfgDebug">Debug log</sp-checkbox>
+      <div id="debugLogPath" class="hint debug-log-path"></div>
+
+      <div class="section collapsed" data-section="conventions">
+        <div class="section-header" tabindex="0" role="button" aria-expanded="false"><span class="section-arrow">▸</span><span class="section-title">Naming &amp; text</span></div>
+        <div class="section-body">
+          <div class="hint">Adjust your layer and column conventions.</div>
+          <sp-textfield id="cfgTextPrefix" class="full"><sp-label slot="label">Text layer prefix</sp-label></sp-textfield>
+          <sp-textfield id="cfgPhotoLayer" class="full"><sp-label slot="label">Photo layer (smart object)</sp-label></sp-textfield>
+          <sp-textfield id="cfgIdColumn" class="full"><sp-label slot="label">Employee ID column</sp-label></sp-textfield>
+          <sp-textfield id="cfgColorColumn" class="full"><sp-label slot="label">Color column (optional)</sp-label></sp-textfield>
+          <sp-textfield id="cfgColorPrefix" class="full"><sp-label slot="label">Color layer prefix</sp-label></sp-textfield>
+          <sp-label>Empty CSV field</sp-label>
+          <sp-picker id="cfgEmptyField" size="s" class="full">
+            <sp-menu slot="options">
+              <sp-menu-item value="blank">Leave layer blank</sp-menu-item>
+              <sp-menu-item value="hide">Hide layer</sp-menu-item>
+            </sp-menu>
+          </sp-picker>
+          <sp-checkbox id="cfgShrink">Shrink text to fit</sp-checkbox>
+          <sp-textfield id="cfgMinSize" class="full"><sp-label slot="label">Minimum text size (pt)</sp-label></sp-textfield>
+          <div class="button-row">
+            <sp-button size="s" variant="secondary" class="panel-button" id="btnResetDefaults">Reset to defaults</sp-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section collapsed" data-section="done">
+        <div class="section-header" tabindex="0" role="button" aria-expanded="false"><span class="section-arrow">▸</span><span class="section-title">Completed rows</span></div>
+        <div class="section-body">
+          <sp-checkbox id="cfgMarkDone">Mark completed rows in the CSV and skip them next run</sp-checkbox>
+          <sp-label>Completed column</sp-label>
+          <sp-picker id="cfgDoneColumnPicker" size="s" class="full" disabled>
+            <sp-menu slot="options"></sp-menu>
+          </sp-picker>
+          <sp-textfield id="cfgDoneValue" class="full"><sp-label slot="label">Text to write when done</sp-label></sp-textfield>
+          <div class="hint">Rows whose done column already equals the done text are skipped. Other text (like "Print Needed") is replaced when the badge finishes. The file is saved after every finished badge, so an interrupted batch resumes where it left off.</div>
+        </div>
+      </div>
+
+      <div class="section collapsed" data-section="presets">
+        <div class="section-header" tabindex="0" role="button" aria-expanded="false"><span class="section-arrow">▸</span><span class="section-title">Presets</span></div>
+        <div class="section-body">
+          <div class="hint">Save or load mappings together with all other settings.</div>
+          <div class="preset-row"><sp-picker id="presetPicker" size="s"></sp-picker></div>
+          <div class="preset-row"><sp-textfield id="presetName" placeholder="Preset name"></sp-textfield><sp-button size="s" variant="secondary" class="panel-button" id="btnSavePreset">Save</sp-button></div>
+          <div class="button-row">
+            <sp-button size="s" variant="secondary" class="panel-button" id="btnLoadPreset">Load</sp-button>
+            <sp-button size="s" variant="secondary" class="panel-button" id="btnDeletePreset">Delete</sp-button>
+          </div>
+          <div class="button-row">
+            <sp-button size="s" variant="secondary" class="panel-button" id="btnExportPreset">Export…</sp-button>
+            <sp-button size="s" variant="secondary" class="panel-button" id="btnImportPreset">Import…</sp-button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+</body>
+</html>
